@@ -1,0 +1,1104 @@
+/* ==========================================================================
+   三棲爭霸：AI 無人載具競技工坊 · 旗艦視覺化樣式表 (app.css)
+   包含：4色布景系統、3段字級等比縮放、磨砂玻璃門禁、分頁導航與響應式卡片
+   ========================================================================== */
+
+/* -------------------- 1. 色彩主題與全域變數 -------------------- */
+:root {
+  --font-base: 16px;
+  --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Noto Serif TC', serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+  --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --header-height: 120px;
+}
+
+/* ☀️ 1. 淺色明亮布景 (Light / Warm Sand) */
+:root, :root[data-theme="light"], html[data-theme="light"], body[data-theme="light"] {
+  --bg-body: #f8fafc;
+  --bg-page: #fbf9f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --bg-alt: #f1ede4;
+  --border-color: #e2dcd2;
+  --border-light: #ece7de;
+  --text-main: #231f1c;
+  --text-sub: #5c5248;
+  --text-mute: #85786c;
+  --primary: #e8531f;
+  --primary-hover: #c2410c;
+  --primary-soft: #ffedd5;
+  --primary-glow: rgba(232, 83, 31, 0.18);
+  --secondary: #0f766e;
+  --secondary-soft: #ccfbf1;
+  --accent: #1d3557;
+  --accent-soft: #e0f2fe;
+  --shadow-sm: 0 2px 8px rgba(35, 31, 28, 0.06);
+  --shadow-md: 0 8px 24px rgba(35, 31, 28, 0.09);
+  --shadow-lg: 0 18px 48px rgba(35, 31, 28, 0.13);
+  --navbar-bg: rgba(255, 255, 255, 0.92);
+}
+
+/* 🌙 2. 科技深色布景 (Dark / Cyber Titanium) */
+:root[data-theme="dark"], html[data-theme="dark"], body[data-theme="dark"] {
+  --bg-body: #0d1117;
+  --bg-page: #131922;
+  --bg-card: #1c232f;
+  --bg-card-hover: #232c3a;
+  --bg-alt: #161e29;
+  --border-color: #2b3648;
+  --border-light: #202937;
+  --text-main: #f1f5f9;
+  --text-sub: #cbd5e1;
+  --text-mute: #94a3b8;
+  --primary: #ff6b35;
+  --primary-hover: #ea580c;
+  --primary-soft: rgba(255, 107, 53, 0.16);
+  --primary-glow: rgba(255, 107, 53, 0.28);
+  --secondary: #14b8a6;
+  --secondary-soft: rgba(20, 184, 166, 0.16);
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --navbar-bg: rgba(20, 26, 36, 0.94);
+}
+
+/* 🍃 3. 翡翠綠布景 (Green / Emerald Nature) */
+:root[data-theme="green"], html[data-theme="green"], body[data-theme="green"] {
+  --bg-body: #f0fdf4;
+  --bg-page: #f4fbf6;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --bg-alt: #e1f5e8;
+  --border-color: #bbf7d0;
+  --border-light: #dcfce7;
+  --text-main: #064e3b;
+  --text-sub: #047857;
+  --text-mute: #059669;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-soft: #d1fae5;
+  --primary-glow: rgba(5, 150, 105, 0.2);
+  --secondary: #0d9488;
+  --secondary-soft: #ccfbf1;
+  --accent: #15803d;
+  --accent-soft: #dcfce7;
+  --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.06);
+  --shadow-md: 0 8px 24px rgba(6, 78, 59, 0.1);
+  --shadow-lg: 0 18px 48px rgba(6, 78, 59, 0.14);
+  --navbar-bg: rgba(240, 253, 244, 0.94);
+}
+
+/* 🌊 4. 海洋藍布景 (Blue / Oceanic High-Tech) */
+:root[data-theme="blue"], html[data-theme="blue"], body[data-theme="blue"] {
+  --bg-body: #f0f9ff;
+  --bg-page: #f4f9fe;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --bg-alt: #e0f2fe;
+  --border-color: #bae6fd;
+  --border-light: #e0f2fe;
+  --text-main: #0c4a6e;
+  --text-sub: #0369a1;
+  --text-mute: #0284c7;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-soft: #e0f2fe;
+  --primary-glow: rgba(2, 132, 199, 0.22);
+  --secondary: #0f766e;
+  --secondary-soft: #ccfbf1;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --shadow-sm: 0 2px 8px rgba(12, 74, 110, 0.06);
+  --shadow-md: 0 8px 24px rgba(12, 74, 110, 0.1);
+  --shadow-lg: 0 18px 48px rgba(12, 74, 110, 0.14);
+  --navbar-bg: rgba(240, 249, 255, 0.94);
+}
+
+/* -------------------- 2. 三段字型縮放系統 -------------------- */
+html[data-font="medium"], body[data-font="medium"] {
+  font-size: 16px;
+}
+html[data-font="large"], body[data-font="large"] {
+  font-size: 18.5px;
+}
+html[data-font="xlarge"], body[data-font="xlarge"] {
+  font-size: 21.5px;
+}
+
+/* -------------------- 3. 基礎重設與排版 -------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--transition), color var(--transition);
+}
+body.modal-locked {
+  overflow: hidden;
+}
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+a:hover {
+  color: var(--primary-hover);
+}
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* -------------------- 4. 頂部導航與通用控制列 -------------------- */
+.header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--navbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.top-bar-controls {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.brand-icon {
+  font-size: 2rem;
+  line-height: 1;
+  background: var(--primary-soft);
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+.brand-main-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--primary);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+.brand-sub-title {
+  font-size: 0.85rem;
+  color: var(--text-mute);
+  font-weight: 500;
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 3px 5px;
+  gap: 3px;
+}
+.control-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-mute);
+  padding: 0 6px;
+  user-select: none;
+}
+.btn-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-pill:hover {
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.btn-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px var(--primary-glow);
+}
+
+.btn-gate-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+.btn-gate-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+/* -------------------- 5. 五大功能分頁標籤 (Tabs Bar) -------------------- */
+.tabs-nav-bar {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs-nav-bar::-webkit-scrollbar {
+  display: none;
+}
+.nav-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+  position: relative;
+}
+.nav-tab-btn:hover {
+  color: var(--primary);
+}
+.nav-tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.tab-icon {
+  font-size: 1.15rem;
+}
+
+/* -------------------- 6. 主體內容分頁切換 -------------------- */
+.main-content {
+  flex: 1;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.tab-pane {
+  display: none;
+  animation: fadeIn 0.3s ease-in-out;
+}
+.tab-pane.active {
+  display: block;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* -------------------- 7. 跑馬燈 Ticker -------------------- */
+.ticker {
+  background: var(--bg-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 9px 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 42s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+.ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+}
+.ticker-group a {
+  color: var(--text-main);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ticker-group a:hover {
+  color: var(--primary);
+}
+.ticker-group .sep {
+  color: var(--primary);
+  font-weight: 900;
+}
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* -------------------- 8. Hero 展台區塊 -------------------- */
+.hero-section {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 36px;
+}
+@media (max-width: 980px) {
+  .hero-section {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    gap: 24px;
+  }
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+}
+.hero-title {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--text-main);
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+.hero-subtitle {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+.hero-lead {
+  font-size: 1.05rem;
+  color: var(--text-sub);
+  line-height: 1.75;
+  margin-bottom: 26px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+  border: none;
+}
+.btn-cta.primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-cta.primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--primary-glow);
+}
+.btn-cta.secondary {
+  background: var(--secondary);
+  color: #fff;
+}
+.btn-cta.secondary:hover {
+  background: #0d625b;
+  transform: translateY(-2px);
+}
+.btn-cta.accent {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-cta.accent:hover {
+  background: #15253e;
+  transform: translateY(-2px);
+}
+.btn-cta.outline {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1.5px solid var(--border-color);
+}
+.btn-cta.outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* 3D 浮空島嵌入視窗 */
+.island-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  min-height: 380px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 2px solid var(--border-color);
+  background: radial-gradient(circle at 50% 40%, var(--bg-alt) 0%, var(--bg-card) 100%);
+}
+.island-viewport iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* -------------------- 9. 亮點卡片組 -------------------- */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 36px;
+}
+@media (max-width: 860px) {
+  .highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.hl-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+.hl-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.hl-card h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hl-card p {
+  font-size: 0.95rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+}
+
+/* -------------------- 10. 9 大單元卡片圖鑑 (Deck Hub) -------------------- */
+.section-header {
+  margin-bottom: 24px;
+}
+.section-tag {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.section-desc {
+  font-size: 1rem;
+  color: var(--text-sub);
+}
+
+.part-category {
+  margin: 36px 0 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.part-category .badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+}
+.part-category h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.part-category small {
+  font-size: 0.95rem;
+  color: var(--text-mute);
+  font-weight: 400;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.deck-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+.deck-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+.card-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #000;
+}
+.card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.deck-card:hover .card-thumb {
+  transform: scale(1.04);
+}
+.card-tagno {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(35, 31, 28, 0.85);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+.card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.card-part-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.card-desc {
+  font-size: 0.92rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin-bottom: 18px;
+  flex: 1;
+}
+.card-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+}
+.card-btn.primary {
+  background: var(--primary);
+  color: #fff;
+  flex: 1;
+}
+.card-btn.primary:hover {
+  background: var(--primary-hover);
+}
+.card-btn.outline {
+  background: transparent;
+  color: var(--text-main);
+  border: 1.5px solid var(--border-color);
+}
+.card-btn.outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* -------------------- 11. 內嵌互動簡報預覽燈箱 (Deck Lightbox) -------------------- */
+.deck-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+.deck-modal.active {
+  opacity: 1;
+  visibility: visible;
+}
+.deck-modal-box {
+  width: 95vw;
+  height: 90vh;
+  max-width: 1400px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+.deck-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border-color);
+}
+.deck-modal-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deck-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--text-sub);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.btn-icon:hover {
+  color: var(--primary);
+  background: var(--bg-card);
+}
+.deck-modal-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+
+/* -------------------- 12. 課前準備與作者介紹 -------------------- */
+.prep-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 36px;
+}
+.prep-step-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+@media (max-width: 860px) {
+  .prep-step-list {
+    grid-template-columns: 1fr;
+  }
+}
+.prep-item {
+  display: flex;
+  gap: 16px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+.prep-num {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1;
+}
+.prep-content h4 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+.prep-content p {
+  font-size: 0.92rem;
+  color: var(--text-sub);
+  line-height: 1.55;
+}
+.prep-content code {
+  background: var(--bg-card);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  font-weight: 700;
+}
+
+/* 作者介紹 */
+.author-card {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 36px;
+}
+@media (max-width: 768px) {
+  .author-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .author-avatar {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+}
+.author-avatar {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 3px solid var(--border-color);
+}
+.author-meta h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.author-name {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 12px;
+}
+.author-desc {
+  font-size: 1rem;
+  color: var(--text-sub);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.author-links {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 768px) {
+  .author-links {
+    justify-content: center;
+  }
+}
+.author-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  transition: var(--transition);
+}
+.author-link-pill:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* -------------------- 13. 磨砂玻璃門禁密碼彈窗 (Password Gate) -------------------- */
+.gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.gate-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.gate-card {
+  width: min(540px, 100%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 42px 36px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 0.3s ease-out;
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.gate-icon {
+  font-size: 3.2rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.gate-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+.gate-desc {
+  font-size: 1.05rem;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gate-input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1.25rem;
+  font-family: inherit;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  color: var(--text-main);
+  text-align: center;
+  outline: none;
+  transition: var(--transition);
+}
+.gate-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-glow);
+  background: var(--bg-card);
+}
+.gate-btn-submit {
+  width: 100%;
+  padding: 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+.gate-btn-submit:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+.gate-error {
+  min-height: 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ef4444;
+  margin-top: 8px;
+  display: none;
+}
+.gate-error.show {
+  display: block;
+}
+.gate-hint {
+  font-size: 0.88rem;
+  color: var(--text-mute);
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* -------------------- 14. 頁尾 License & 版權 -------------------- */
+.site-footer {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-color);
+  padding: 36px 20px 48px;
+  margin-top: auto;
+}
+.footer-wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  text-align: center;
+}
+.footer-copy {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.footer-law {
+  font-size: 0.86rem;
+  color: var(--text-mute);
+  line-height: 1.65;
+  max-width: 900px;
+  margin: 0 auto 12px;
+}
+.footer-warn {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 4px 16px;
+  border-radius: var(--radius-full);
+}
+
+/* -------------------- 15. 浮動音樂開關 -------------------- */
+.floating-bgm-btn {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.floating-bgm-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  color: var(--primary);
+}

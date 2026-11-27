@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三棲爭霸：AI 無人載具競技工坊｜互動簡報系統</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3557'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23ffb703' font-family='Arial' font-weight='700'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="deck.css?v=202611272300">
+<link rel="stylesheet" href="plat.css?v=202611272300">
+<style>#nl-badge-frame,iframe[title="Powered by Netlify"],[id^="netlify-badge"]{display:none!important}</style>
+</head>
+<body>
+<header id="bar">
+  <button id="tocbtn" class="ib" title="目錄（T）" aria-label="目錄">☰</button>
+  <div id="where"><b id="dtitle"></b><span id="utitle"></span></div>
+  <div id="status">
+    <button id="folderst" class="pill" title="學員資料夾">📁 尚未設定資料夾</button>
+    <button id="bridgest" class="pill mq" title="AI 串接狀態"><span id="bdot">⚪ 未串接</span><span class="mqbox"><span id="mqt"></span></span></button>
+  </div>
+  <div id="nav">
+    <button id="prev" class="ib" aria-label="上一頁">◀</button>
+    <span id="pg">1 / 1</span>
+    <button id="next" class="ib" aria-label="下一頁">▶</button>
+    <button id="homebtn" class="ib" title="回課程首頁" aria-label="回首頁" onclick="location.href='../index.html'">🏠</button>
+  </div>
+</header>
+<main id="wrap"><div id="stage" role="region" aria-live="polite"></div></main>
+<aside id="toc" hidden><div id="tochead"><b>目錄</b><button id="tocx" class="ib" aria-label="關閉">✕</button></div><div id="toclist"></div></aside>
+<div id="lb" hidden><img id="lbimg" alt=""><div id="lbtip">滾輪放大縮小・拖曳移動・點背景或按 Esc 關閉</div></div>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/* 篇章清單（平臺模式上方「目前篇章」與左側欄用）＋課程設定（儲存鍵、串接器埠號、品牌） */
+window.DECK_PARTS = [{"id": "connect", "t": "AI 串接中心"}, {"id": "p1", "t": "第一篇｜素材與換皮"}, {"id": "p2", "t": "第二篇｜生成器與競技場"}, {"id": "p3", "t": "第三篇｜上線與多人對打"}];
+window.DECK_CONF = {"store": "triarena", "bridgePort": 8917, "bridgeDir": "00_載具競技串接包", "bridgeName": "載具競技串接包", "bridgeExe": "開啟載具競技串接器.cmd", "brand": "三棲爭霸互動平臺", "brandSub": "AI 無人載具競技工坊", "logo": "三棲", "secure": true, "bridgeId": "tri-arena", "folderName": "三棲爭霸"};
+/* 依網址 ?d=xxx 載入靜態本機篇章資料 */
+(function(){
+  var d = (new URLSearchParams(location.search).get('d') || 'connect').replace(/[^a-z0-9]/gi, '');
+  var v = '202611272300';
+  document.write('<script src="data/_common.js?v=' + v + '"><\/script><script src="data/' + d + '.js?v=' + v + '"><\/script>');
+})();
+</script>
+<script src="deck.js?v=202611272300"></script>
+</body>
+</html>

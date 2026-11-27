@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教師控制台</title>
+<style>
+:root{--bg:#1f1b18;--panel:#2b2622;--line:#453c35;--ink:#f6f0e8;--mute:#b8aca0;--accent:#e2571e;--ok:#35c07f;--warn:#f0b429;--say:30px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+button,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-size:18px;margin-right:4px}
+select{min-width:300px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:17px}
+.tb{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:17px;font-weight:700}
+.tb:hover{border-color:var(--mute)}
+.tb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#status{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--bg);font-size:16px;font-weight:700}
+#status i{width:12px;height:12px;border-radius:50%;background:var(--warn)}
+#status.on i{background:var(--ok)}
+.sp{flex:1}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 12px var(--side,340px)}
+#left{display:flex;flex-direction:column;min-height:0;min-width:0}
+#cue{margin:14px 20px 0;padding:10px 14px;border-left:5px solid var(--warn);border-radius:6px;background:#3a3020;color:#ffe2a0;font-size:19px;line-height:1.5}
+#say{flex:1;min-height:0;overflow-y:auto;padding:16px 28px 28px;font-size:var(--say);line-height:1.75}
+#say p{margin:0 0 .6em}
+#say .none{color:var(--mute)}
+aside{display:flex;flex-direction:column;min-height:0;padding:14px;background:var(--panel);overflow:hidden}
+aside h2{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:700}
+aside canvas{display:block;flex:1 1 0;min-height:0;width:100%;object-fit:contain}
+.pv{display:flex;flex-direction:column;flex:1 1 0;min-height:90px}
+.split{flex:none;background:var(--line);touch-action:none;position:relative}
+.split:hover,.split.drag{background:var(--accent)}
+.split::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:3px;background:var(--mute)}
+#vs{cursor:col-resize}
+#vs::after{width:4px;height:48px}
+#hs,#fs{height:12px;cursor:row-resize}
+#hs{margin:6px 0;border-radius:4px}
+#hs::after,#fs::after{width:48px;height:4px}
+#help{flex:none;margin-top:10px;font-size:14px;line-height:1.6;color:var(--mute)}
+footer{flex:none;display:grid;grid-template-columns:1fr 150px 2fr;grid-template-rows:minmax(0,1fr);gap:12px;height:var(--foot,100px);padding:12px 16px;background:var(--panel)}
+footer button{height:100%;min-height:0;border:0;border-radius:12px;font-size:28px;font-weight:800;cursor:pointer}
+#prev{background:#4a4038}
+#next{background:var(--accent);color:#fff}
+footer button:disabled{opacity:.35;cursor:default}
+#pg{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+#msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9;padding:10px 16px;border-radius:8px;background:#7a2e12;color:#fff;font-size:17px}
+#scr{min-width:220px}
+#picker{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:16px;padding:24px;background:rgba(20,17,15,.96);overflow:auto}
+#picker[hidden]{display:none}
+#picker header{padding:0;background:none;border:0}
+#picker h2{margin:0;font-size:26px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.card.now{border-color:var(--ok)}
+.card b{font-size:26px}
+.card img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:6px;background:#000}
+.card span{min-height:1.4em;color:var(--mute);font-size:16px}
+#lock{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#lock[hidden]{display:none}
+#lock form{display:flex;flex-direction:column;gap:14px;width:min(420px,calc(100vw - 32px));padding:28px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#lock h1{margin:0;font-size:26px}
+#lock input{padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px}
+#lock button{padding:12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+#lockmsg{min-height:1.4em;color:#ffb199}
+@media(max-width:900px){main{grid-template-columns:1fr}aside,#vs{display:none}}
+#nl-badge-frame,iframe[title="Powered by Netlify"],[id^="netlify-badge"]{display:none !important;pointer-events:none !important}
+</style>
+</head>
+<body>
+<header>
+  <b>教師控制台</b>
+  <select id="unit" aria-label="選擇單元"></select>
+  <select id="scr" aria-label="學生畫面要放的螢幕" hidden></select>
+  <button class="tb primary" id="open">🖥 開啟學生畫面</button>
+  <span id="status"><i></i><span id="stxt">學生畫面未開啟</span></span>
+  <span class="sp"></span>
+  <button class="tb" id="fminus" aria-label="字變小">A－</button>
+  <button class="tb" id="fplus" aria-label="字變大">A＋</button>
+</header>
+<main>
+  <section id="left">
+    <div id="cue" hidden></div>
+    <div id="say"></div>
+  </section>
+  <div class="split" id="vs" role="separator" aria-orientation="vertical" title="左右拖拉，調整講稿和預覽的寬度；連按兩下回到預設"></div>
+  <aside id="side">
+    <div class="pv" id="b1"><h2>學生現在看到</h2><canvas id="c1"></canvas></div>
+    <div class="split" id="hs" role="separator" aria-orientation="horizontal" title="上下拖拉，調整兩張預覽的高度；連按兩下回到預設"></div>
+    <div class="pv" id="b2"><h2>下一頁</h2><canvas id="c2"></canvas></div>
+    <div id="help">鍵盤：→、空白鍵、PageDown 下一頁；←、PageUp 上一頁。簡報筆也能用，但游標要停在這個視窗。</div>
+  </aside>
+</main>
+<div class="split" id="fs" role="separator" aria-orientation="horizontal" title="上下拖拉，調整下方按鈕區的高度；連按兩下回到預設"></div>
+<footer>
+  <button id="prev">◀ 上一頁</button>
+  <div id="pg">– / –</div>
+  <button id="next">下一頁 ▶</button>
+</footer>
+<div id="msg" hidden></div>
+<div id="picker" hidden>
+  <header><h2>學生畫面要放哪個螢幕？</h2><span class="sp"></span><button class="tb" id="pclose">關閉</button></header>
+  <div id="cards"></div>
+</div>
+<div id="lock" hidden>
+  <form id="lockform">
+    <h1>教師控制台</h1>
+    <label for="pw">請輸入教師密碼，才看得到講稿</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button type="submit">進入</button>
+    <div id="lockmsg" role="alert"></div>
+  </form>
+</div>
+
+<script type="module">
+import * as pdfjsLib from './assets/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/pdf.worker.min.mjs';
+
+const $ = id => document.getElementById(id);
+const KEY = 'c5-teacher-state';
+const ch = new BroadcastChannel('c5-teacher');
+let books = {}, script = null, doc = null, u = 'U01', p = 1, total = 0;
+let screenWin = null, lastSeen = 0, lastGo = 0, drawToken = 0, seenPage = 0;
+let scripts = null;   // 線上版：解密後的全部講稿
+const LOCAL = ['127.0.0.1', 'localhost'].includes(location.hostname);
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) {}
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({ u, p, say: fontSize })); } catch (_) {} }
+function msg(text){ const m = $('msg'); m.textContent = text; m.hidden = false; clearTimeout(msg.t); msg.t = setTimeout(() => m.hidden = true, 6000); }
+
+let fontSize = saved.say || 30;
+function setFont(n){
+  fontSize = Math.min(56, Math.max(20, n));
+  document.documentElement.style.setProperty('--say', fontSize + 'px');
+  save();
+}
+
+/* 2026-11-23 畫過的頁留在快取（換單元就清空），翻到下一頁時「下一頁」縮圖直接變「目前頁」，不必重畫 */
+const pageCache = new Map();
+function renderPage(n){
+  const key = u + '#' + n;
+  if (pageCache.has(key)) return pageCache.get(key);
+  const job = (async () => {
+    const pg = await doc.getPage(n);
+    const vp = pg.getViewport({ scale: 1200 / pg.getViewport({ scale: 1 }).width });   // 預覽可拖大，解析度留高一點
+    const off = document.createElement('canvas');
+    off.width = vp.width; off.height = vp.height;
+    await pg.render({ canvasContext: off.getContext('2d'), viewport: vp }).promise;
+    return off;
+  })();
+  job.catch(() => pageCache.delete(key));
+  pageCache.set(key, job);
+  while (pageCache.size > 16) pageCache.delete(pageCache.keys().next().value);
+  return job;
+}
+async function draw(canvas, n, token){
+  const ctx = canvas.getContext('2d');
+  if (!doc || n > total){ canvas.width = 640; canvas.height = 40; ctx.fillStyle = '#453c35'; ctx.fillRect(0, 0, 640, 40); return; }
+  const off = await renderPage(n);
+  if (token !== drawToken) return;
+  canvas.width = off.width; canvas.height = off.height;
+  ctx.drawImage(off, 0, 0);
+}
+
+function show(){
+  $('pg').textContent = `${p} / ${total || '–'}`;
+  $('prev').disabled = p <= 1;
+  $('next').disabled = p >= total;
+  const page = script && script.pages.find(x => x.p === p);
+  const say = $('say');
+  say.replaceChildren();
+  if (page && page.say){
+    page.say.split('\n').filter(Boolean).forEach(t => { const e = document.createElement('p'); e.textContent = t; say.appendChild(e); });
+  } else {
+    const e = document.createElement('p'); e.className = 'none'; e.textContent = '這一頁還沒有講稿。'; say.appendChild(e);
+  }
+  say.scrollTop = 0;
+  const cue = page && page.cue;
+  $('cue').hidden = !cue;
+  $('cue').textContent = cue ? '👉 ' + cue : '';
+  const token = ++drawToken;
+  draw($('c1'), p, token).catch(() => {});
+  draw($('c2'), p + 1, token).catch(() => {});
+  if (doc && p + 2 <= total) setTimeout(() => { if (token === drawToken) renderPage(p + 2).catch(() => {}); }, 400);   // 先畫好再下一頁
+  save();
+}
+
+function send(){ lastGo = Date.now(); ch.postMessage(books[u] && books[u].deck ? { t:'go', u, deck:books[u].deck, p } : { t:'go', u, p }); }
+/* 學生畫面網址：PDF 電子書走閱讀器；互動簡報（deck）走 deck/?d=…&show=1，頁碼是整份簡報的頁碼 */
+const scrUrl = () => books[u] && books[u].deck ? `deck/?d=${encodeURIComponent(books[u].deck)}&show=1&g=${p}` : `reader.html?u=${encodeURIComponent(u)}&show=1&p=${p}`;
+function go(n){
+  const q = Math.min(Math.max(1, n), total || 1);
+  if (q === p) return;
+  p = q; show(); send();
+}
+
+async function loadUnit(id, page){
+  u = id; p = page || 1; total = 0; doc = null; script = null; pageCache.clear();
+  $('unit').value = u;
+  const token = ++drawToken;
+  const [d, s] = await Promise.all([
+    pdfjsLib.getDocument(books[u].f).promise,
+    scripts ? scripts[u] : fetch(`teacher/scripts_src/${u}.json`, { cache:'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]);
+  if (u !== id || token !== drawToken) return;
+  doc = d; script = s; total = d.numPages; p = Math.min(p, total);
+  show(); send();
+}
+
+/* 學生畫面放到老師選的螢幕：瀏覽器不支援或不允許時開一般視窗，由老師拖過去 */
+const SCR_KEY = 'c5-teacher-screen';
+let screens = [];
+async function loadScreens(){
+  const d = await window.getScreenDetails();
+  screens = [...d.screens].sort((a, b) => a.left - b.left);
+  let want = '';
+  try { want = localStorage.getItem(SCR_KEY) || ''; } catch (_) {}
+  const sel = $('scr');
+  sel.replaceChildren(new Option('學生畫面放哪個螢幕？', ''));
+  screens.forEach(s => {
+    const here = s.left === d.currentScreen.left && s.top === d.currentScreen.top;
+    sel.add(new Option(`${s.label || '螢幕'} ${s.width}×${s.height}${here ? '（控制台在這）' : ''}`, `${s.left},${s.top}`));
+  });
+  sel.value = [...sel.options].some(o => o.value === want) ? want : '';
+  if (!sel.value && screens.length === 2){
+    const o = screens.find(s => s.left !== d.currentScreen.left || s.top !== d.currentScreen.top);
+    if (o) sel.value = `${o.left},${o.top}`;
+  }
+  sel.hidden = screens.length < 2;
+}
+async function openScreen(){
+  const url = scrUrl();
+  let feat = 'popup,width=1280,height=720', moved = false;
+  try {
+    if ('getScreenDetails' in window){
+      await loadScreens();
+      if (screens.length > 1 && !$('scr').value){ msg('請先在上方選學生畫面要放的螢幕，再按一次「開啟學生畫面」。'); return; }
+      const o = screens.find(s => `${s.left},${s.top}` === $('scr').value);
+      if (o){ feat = `popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`; moved = true; }
+    }
+  } catch (_) {}
+  screenWin = window.open(url, 'c5-screen', feat);
+  if (!screenWin){ msg('視窗被瀏覽器擋住了：請按網址列右側「允許彈出式視窗」，再按一次「開啟學生畫面」。'); return; }
+  msg(moved ? '學生畫面已開：到那個螢幕按右下角「全螢幕」。' : '請把學生畫面視窗拖到另一個螢幕，再按它右下角的「全螢幕」。');
+}
+
+/* 螢幕助手：本機小工具提供 Windows 螢幕編號和即時小畫面；沒開時退回瀏覽器的螢幕清單 */
+const HELPER = 'http://127.0.0.1:8899';
+let pickTimer = 0;
+async function refreshPicker(){
+  const r = await fetch(`${HELPER}/screens?t=${encodeURIComponent(books[u].t)}`, { cache:'no-store' });
+  if (!r.ok) throw new Error('helper');
+  const { screens:list } = await r.json();
+  const cards = $('cards');
+  list.forEach(s => {
+    let c = cards.querySelector(`[data-n="${s.n}"]`);
+    if (!c){
+      c = document.createElement('button');
+      c.type = 'button'; c.className = 'card'; c.dataset.n = s.n;
+      c.append(document.createElement('b'), document.createElement('img'), document.createElement('span'));
+      c.onclick = () => pickScreen(s.n);
+      cards.appendChild(c);
+    }
+    c.classList.toggle('now', s.student);
+    c.children[0].textContent = `螢幕 ${s.n}`;
+    c.children[1].src = s.thumb;
+    c.children[1].alt = `螢幕 ${s.n} 目前的畫面`;
+    c.children[2].textContent = [s.teacher && '控制台在這', s.student && '學生畫面在這'].filter(Boolean).join('、');
+  });
+}
+async function openPicker(){
+  try { await refreshPicker(); } catch (_) { return false; }
+  $('picker').hidden = false;
+  clearInterval(pickTimer);
+  pickTimer = setInterval(() => refreshPicker().catch(closePicker), 2500);
+  return true;
+}
+function closePicker(){ clearInterval(pickTimer); $('picker').hidden = true; }
+async function pickScreen(n){
+  if (Date.now() - lastSeen > 4000){
+    screenWin = window.open(scrUrl(), 'c5-screen', 'popup,width=1280,height=720');
+    if (!screenWin){ msg('視窗被瀏覽器擋住了：請按網址列右側「允許彈出式視窗」，再點一次螢幕。'); return; }
+    await new Promise(done => setTimeout(done, 2500));
+  }
+  try {
+    const r = await (await fetch(`${HELPER}/place?n=${n}&t=${encodeURIComponent(books[u].t)}`, { method:'POST' })).json();
+    if (!r.ok){ msg(r.error || `學生畫面移不到螢幕 ${n}，請再試一次。`); return; }
+    closePicker();
+    msg(r.fullscreen ? `學生畫面已放到螢幕 ${n}，並已全螢幕。` : `學生畫面已放到螢幕 ${n}：請到那個螢幕按右下角「全螢幕」。`);
+  } catch (_) { msg('連不到螢幕助手，請雙擊「螢幕助手.bat」後再試一次。'); }
+}
+
+/* 線上版講稿是加密檔，密碼只留在這次瀏覽器工作階段 */
+async function decryptScripts(pw){
+  const bin = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const r = await fetch('teacher/scripts.enc.json', { cache:'no-cache' });
+  if (!r.ok) throw new Error('fetch');
+  const e = await r.json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:bin(e.salt), iterations:e.iter }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  const out = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bin(e.iv) }, key, bin(e.ct));
+  return JSON.parse(new TextDecoder().decode(out));
+}
+async function unlock(){
+  try {
+    const pw = sessionStorage.getItem('c5-teacher-pw');
+    if (pw){ scripts = await decryptScripts(pw); return; }
+  } catch (_) {}
+  $('lock').hidden = false;
+  $('pw').focus();
+  await new Promise(done => {
+    $('lockform').onsubmit = async e => {
+      e.preventDefault();
+      $('lockmsg').textContent = '解鎖中…';
+      try {
+        scripts = await decryptScripts($('pw').value);
+        try { sessionStorage.setItem('c5-teacher-pw', $('pw').value); } catch (_) {}
+        $('lock').hidden = true;
+        done();
+      } catch (err) {
+        $('lockmsg').textContent = err.message === 'fetch' ? '講稿檔讀不到，請檢查網路後再試。' : '密碼不對，請再試一次。';
+      }
+    };
+  });
+}
+
+ch.onmessage = ({ data }) => {
+  let m = data;
+  if (m.t !== 'state' && m.t !== 'hello') return;
+  if (m.deck){   // 互動簡報回報的是整份簡報的頁碼 g；換成控制台的單元代號
+    const k = Object.keys(books).find(x => books[x].deck === m.deck);
+    m = { ...m, u: k || m.u, p: m.g };
+  }
+  lastSeen = Date.now(); seenPage = m.p; paintStatus();
+  if (m.t === 'hello' && (m.u !== u || m.p !== p)) return send();
+  if (m.u === u && m.p !== p && Date.now() - lastGo > 1000){ p = m.p; show(); }   // 老師直接在學生畫面按鍵翻頁時，跟著同步
+};
+function paintStatus(){
+  const on = Date.now() - lastSeen < 4000;
+  $('status').classList.toggle('on', on);
+  $('stxt').textContent = on ? `學生畫面已連線：第 ${seenPage} 頁` : '學生畫面未開啟';
+}
+setInterval(() => { ch.postMessage({ t:'ping' }); paintStatus(); }, 1500);
+
+$('next').onclick = e => { go(p + 1); e.currentTarget.blur(); };
+$('prev').onclick = e => { go(p - 1); e.currentTarget.blur(); };
+$('open').onclick = async e => {
+  e.currentTarget.blur();
+  if (!(await openPicker())) openScreen();
+};
+$('pclose').onclick = closePicker;
+$('fplus').onclick = e => { setFont(fontSize + 4); e.currentTarget.blur(); };
+$('fminus').onclick = e => { setFont(fontSize - 4); e.currentTarget.blur(); };
+$('scr').onchange = e => { try { localStorage.setItem(SCR_KEY, e.target.value); } catch (_) {} e.target.blur(); };
+$('unit').onchange = e => { const id = e.target.value; e.target.blur(); loadUnit(id, 1); };
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePicker();
+  if (!$('picker').hidden || ['SELECT', 'INPUT'].includes(e.target.tagName)) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)){ e.preventDefault(); go(p + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)){ e.preventDefault(); go(p - 1); }
+});
+
+/* 版面分隔線：拖拉調整，位置記在這台電腦；連按兩下回到預設 */
+const LAY_KEY = 'c5-teacher-layout';
+let lay = {};
+try { lay = JSON.parse(localStorage.getItem(LAY_KEY) || '{}'); } catch (_) {}
+function applyLayout(){
+  if (lay.side) document.documentElement.style.setProperty('--side', Math.min(lay.side, innerWidth - 300) + 'px');
+  else document.documentElement.style.removeProperty('--side');
+  if (lay.foot) document.documentElement.style.setProperty('--foot', Math.min(lay.foot, innerHeight * .5) + 'px');
+  else document.documentElement.style.removeProperty('--foot');
+  $('b1').style.flex = lay.top ? `0 0 ${lay.top * 100}%` : '';
+  try { localStorage.setItem(LAY_KEY, JSON.stringify(lay)); } catch (_) {}
+}
+function dragBar(bar, onMove, reset){
+  bar.onpointerdown = e => { e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('drag'); };
+  bar.onpointermove = e => { if (bar.hasPointerCapture(e.pointerId)){ onMove(e); applyLayout(); } };
+  bar.onpointerup = bar.onpointercancel = () => bar.classList.remove('drag');
+  bar.ondblclick = () => { reset(); applyLayout(); };
+}
+dragBar($('vs'), e => { lay.side = Math.min(Math.max(innerWidth - e.clientX - 6, 220), innerWidth - 300); }, () => { delete lay.side; });
+dragBar($('hs'), e => {
+  const r = $('side').getBoundingClientRect();
+  lay.top = Math.min(Math.max((e.clientY - r.top - 14) / (r.height - 28), .15), .8);
+}, () => { delete lay.top; });
+dragBar($('fs'), e => { lay.foot = Math.min(Math.max(innerHeight - e.clientY - 6, 64), innerHeight * .5); }, () => { delete lay.foot; });
+applyLayout();
+
+if (!LOCAL) await unlock();
+/* 單元清單直接讀閱讀器的 BOOKS，重建書檔換檔名時不用另外改 */
+const src = await fetch('assets/reader.js', { cache:'no-cache' }).then(r => r.text());
+for (const m of src.matchAll(/(U\d\d):\{ t:"([^"]+)", f:'([^']+)'/g)) books[m[1]] = { t:m[2], f:m[3] };
+/* 互動簡報（deck）的控制台項目：deck/teacher_books.json（interactive-deck-forge 的 make_deck_teacher.py 產生；PDF 只當預覽縮圖，頁碼＝簡報頁碼） */
+try {
+  const tb = await fetch('deck/teacher_books.json', { cache:'no-cache' }).then(r => r.ok ? r.json() : {});
+  Object.entries(tb).forEach(([k, v]) => { if (v && v.f && v.deck) books[k] = v; });
+} catch (_) {}
+Object.entries(books).forEach(([k, v]) => $('unit').add(new Option(v.label || v.t, k)));
+setFont(fontSize);
+await loadUnit(books[saved.u] ? saved.u : 'P1', saved.p || 1);
+navigator.permissions?.query({ name:'window-management' }).then(r => { if (r.state === 'granted') loadScreens(); }).catch(() => {});
+</script>
+</body>
+</html>

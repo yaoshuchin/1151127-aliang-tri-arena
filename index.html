@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light" data-font="medium">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三棲爭霸：AI 無人載具競技工坊｜阿亮老師</title>
+<meta name="description" content="阿亮老師（曾慶良）三棲爭霸：AI 無人載具競技工坊 · 視覺化旗艦互動教學平台。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8531f'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='700'%3E三棲%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=202611272300">
+<script>
+/* 防止深色或字型閃爍 */
+try {
+  var t = localStorage.getItem('tri_arena_theme_pref') || 'light';
+  var f = localStorage.getItem('tri_arena_font_pref') || 'medium';
+  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.font = f;
+} catch(e) {}
+</script>
+</head>
+<body data-theme="light">
+
+<!-- ==================== 1. 磨砂玻璃門禁認證 (Password Gate) ==================== -->
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-card">
+    <div class="gate-icon">🚁</div>
+    <h2 class="gate-title">三棲爭霸 · 研習平台門禁驗證</h2>
+    <p class="gate-desc">
+      本教學實戰系統受研習安全門禁保護。<br>
+      請輸入研習通行碼，解鎖進入全站功能與 3D 競技系統。
+    </p>
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <input type="password" class="gate-input" id="gatePassword" placeholder="請輸入研習通行碼" autocomplete="current-password" autofocus required>
+      <button type="submit" class="gate-btn-submit" id="gateSubmit">✨ 驗證解鎖進入</button>
+    </form>
+    <div class="gate-error" id="gateError" role="alert"></div>
+    <p class="gate-hint">💡 提示：通行碼已於研習現場與課堂通知公布（驗證採原生 Web Crypto SHA-256 雜湊技術）</p>
+  </div>
+</div>
+
+<!-- ==================== 2. 現代化頂部整合導航列 ==================== -->
+<header class="header-wrapper">
+  <!-- 第一行：品牌識別與無障礙操作控制列 -->
+  <div class="top-bar-controls">
+    <a href="#" class="brand-group" onclick="window.TriArena.switchTab('tab-portal'); return false;">
+      <div class="brand-icon">🚁</div>
+      <div class="brand-titles">
+        <span class="brand-main-title">
+          三棲爭霸
+          <span class="brand-badge">DRONE × ROBOT × BOAT</span>
+        </span>
+        <span class="brand-sub-title">AI 無人載具競技工坊 · 曾慶良 主任（阿亮老師）</span>
+      </div>
+    </a>
+
+    <!-- 字型、布景與門禁控制組 -->
+    <div class="controls-group">
+      <!-- 字型切換組 -->
+      <div class="control-item">
+        <span class="control-label">🔠 字型</span>
+        <button type="button" class="btn-pill btn-font-pill active" data-font="medium" title="標準字級 (16px)">中</button>
+        <button type="button" class="btn-pill btn-font-pill" data-font="large" title="大字級 (18.5px)">大</button>
+        <button type="button" class="btn-pill btn-font-pill" data-font="xlarge" title="特大字級 (21.5px)">特大</button>
+      </div>
+
+      <!-- 四色布景切換組 -->
+      <div class="control-item">
+        <span class="control-label">🎨 布景</span>
+        <button type="button" class="btn-pill btn-theme-pill active" data-theme="light" title="淺色明亮">淺 ☀️</button>
+        <button type="button" class="btn-pill btn-theme-pill" data-theme="dark" title="科技深色">深 🌙</button>
+        <button type="button" class="btn-pill btn-theme-pill" data-theme="green" title="翡翠綠">綠 🍃</button>
+        <button type="button" class="btn-pill btn-theme-pill" data-theme="blue" title="海洋藍">藍 🌊</button>
+      </div>
+
+      <!-- 門禁登出鎖定鈕 -->
+      <button type="button" class="btn-gate-toggle" id="btnGateLock" title="門禁鎖定設定">
+        🔒 已授權
+      </button>
+    </div>
+  </div>
+
+  <!-- 第二行：五大功能分頁標籤 (Tabs) -->
+  <nav class="tabs-nav-bar" aria-label="全站導航">
+    <button type="button" class="nav-tab-btn active" data-tab="tab-portal">
+      <span class="tab-icon">🎯</span>
+      <span>課程總覽與 3D 浮空島</span>
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="tab-decks">
+      <span class="tab-icon">📚</span>
+      <span>9 大單元互動簡報庫</span>
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="tab-bridge">
+      <span class="tab-icon">🔌</span>
+      <span>AI 串接與技能中心</span>
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="tab-arena">
+      <span class="tab-icon">🏟️</span>
+      <span>競技場展示與模擬試玩</span>
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="tab-teacher">
+      <span class="tab-icon">🎓</span>
+      <span>教師後台與講綱導航</span>
+    </button>
+  </nav>
+</header>
+
+<!-- ==================== 3. 主體內容分頁區塊 ==================== -->
+<main class="main-content">
+
+  <!-- -------------------- TAB 1: 課程總覽與 3D 浮空島 -------------------- -->
+  <div class="tab-pane active" id="tab-portal">
+    <!-- 頂部跑馬燈 -->
+    <div class="ticker" aria-label="課程單元導覽跑馬燈">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U01 開工：AI 串接、選定你的載具</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U02 找免費 3D 素材</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U03 影片變技能包</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U04 換皮、減面、匯出 GLB</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U05 競技場生成器</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U06 交給 AI 安裝、本機開打</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U07 申請 Cloudflare、部署上線</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U08 戰績資料庫 D1</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U09 掃 QR Code 多人對打</a><span class="sep">·</span>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U01 開工：AI 串接、選定你的載具</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U02 找免費 3D 素材</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U03 影片變技能包</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U04 換皮、減面、匯出 GLB</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U05 競技場生成器</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U06 交給 AI 安裝、本機開打</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U07 申請 Cloudflare、部署上線</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U08 戰績資料庫 D1</a><span class="sep">·</span>
+          <a href="#decks" onclick="window.TriArena.switchTab('tab-decks');">U09 掃 QR Code 多人對打</a><span class="sep">·</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero 展台區塊：左文字介紹 + 右 3D 浮空島 -->
+    <section class="hero-section">
+      <div class="hero-text-block">
+        <span class="hero-badge">DRONE × ROBOT × BOAT</span>
+        <h1 class="hero-title">三棲爭霸</h1>
+        <p class="hero-subtitle">一句話造機，掃碼開戰 ⚔️</p>
+        <p class="hero-lead">
+          不會寫程式也能做：找一個免費 3D 模型，請 AI 換上您的隊色，組成競技場，再放到自己的免費 Cloudflare。朋友拿手機掃 QR Code，就能跟您的無人機、格鬥機器人或無人船對打。
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-cta primary" onclick="window.TriArena.switchTab('tab-decks');">
+            從第一篇開始 →
+          </button>
+          <button type="button" class="btn-cta secondary" onclick="window.TriArena.switchTab('tab-bridge');">
+            🔌 AI 串接中心
+          </button>
+          <a class="btn-cta outline" href="https://e.pcloud.link/publink/show?code=kZjqIV7ZTtxiscQ9sbhMU9GLWUheFV2mCaOk" target="_blank" rel="noopener">
+            🎬 影片教材下載
+          </a>
+          <button type="button" class="btn-cta accent" onclick="window.TriArena.switchTab('tab-arena');">
+            🏟️ 競技場模擬試玩
+          </button>
+        </div>
+      </div>
+      <div class="island-viewport">
+        <!-- 嵌入 Three.js 3D 浮空島倒數計時系統 -->
+        <iframe src="assets/island/index.html" title="3D 浮空島與互動倒數計時器" loading="eager" allow="autoplay; fullscreen"></iframe>
+      </div>
+    </section>
+
+    <!-- 課程三大亮點 -->
+    <div class="highlights-grid">
+      <div class="hl-card">
+        <h3><span>🚁</span> 三種載具任選</h3>
+        <p>無人機足球（四軸競速）、人形機器人格鬥（關節平衡）、無人船競速（水面繞標），選一種就能開賽！</p>
+      </div>
+      <div class="hl-card">
+        <h3><span>🎬</span> 影片變技能包</h3>
+        <p>看完就丟給 AI，8 支精華短片自動轉為專屬技能（Skill），Blender 繁複操作變成 AI 會照做的標準動作。</p>
+      </div>
+      <div class="hl-card">
+        <h3><span>☁️</span> 自己的免費雲端</h3>
+        <p>對戰房間、D1 戰績資料庫、手機搖桿 QR Code 都在學員自己的 Cloudflare 免費帳號，永久自主託管。</p>
+      </div>
+    </div>
+
+    <!-- 上課課前準備三步驟 -->
+    <div class="prep-box">
+      <div class="section-header">
+        <div class="section-tag">PREPARATION</div>
+        <h3 class="section-title">上課前先準備好</h3>
+        <p class="section-desc">這幾件事在家裡先做完，課堂上才不會卡在安裝與帳號設定。</p>
+      </div>
+      <div class="prep-step-list">
+        <div class="prep-item">
+          <div class="prep-num">1</div>
+          <div class="prep-content">
+            <h4>建立上課資料夾</h4>
+            <p>請於您的電腦「文件」目錄新增資料夾：<code>三棲爭霸</code>，作為專案與 3D 模型存放根目錄。</p>
+          </div>
+        </div>
+        <div class="prep-item">
+          <div class="prep-num">2</div>
+          <div class="prep-content">
+            <h4>安裝必備核心軟體</h4>
+            <p>Chrome 瀏覽器、Node.js LTS、Blender 5.2，以及 Antigravity / Codex / Claude Code 任一款已登入之 AI 助手。</p>
+          </div>
+        </div>
+        <div class="prep-item">
+          <div class="prep-num">3</div>
+          <div class="prep-content">
+            <h4>申請免費雲端帳號</h4>
+            <p>註冊免費 Cloudflare 帳號（於第三篇部署上線與 D1 資料庫多人連線對戰時使用）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 關於作者介紹卡片 -->
+    <div class="author-card">
+      <img src="assets/author.jpg" alt="作者資訊：曾慶良 主任（阿亮老師）" class="author-avatar" loading="lazy">
+      <div class="author-info">
+        <div class="author-meta">
+          <h4>ABOUT THE AUTHOR</h4>
+          <h3 class="author-name">曾慶良 主任（阿亮老師）</h3>
+        </div>
+        <p class="author-desc">
+          新興科技推廣中心主任、教育部學科中心研究教師、臺北市資訊教育輔導員。<br>
+          榮獲 2026 年國科會資安創意發想競賽優勝、2025 年 SETEAM 教學專業講師認證、2024 年教育部人工智慧講師認證、2019 年百大資訊人才獎、2018 年臺北市特殊優良教師。長期致力於推廣 AI 與 3D 創客科技教育。
+        </p>
+        <div class="author-links">
+          <a href="https://www.youtube.com/@Liang-yt02" target="_blank" rel="noopener" class="author-link-pill">
+            <span>📺</span> YouTube 頻道
+          </a>
+          <a href="https://www.facebook.com/groups/2754139931432955" target="_blank" rel="noopener" class="author-link-pill">
+            <span>👥</span> Facebook 創客社團
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------- TAB 2: 9 大單元互動簡報庫 -------------------- -->
+  <div class="tab-pane" id="tab-decks">
+    <div class="section-header">
+      <div class="section-tag">INTERACTIVE DECKS HUB</div>
+      <h2 class="section-title">9 大單元互動簡報庫</h2>
+      <p class="section-desc">
+        同一台載具一路長大：素材挑選 ➔ AI 換皮減面 ➔ 生成競技場 ➔ 雲端部署 ➔ 手機掃碼多人對戰。點擊卡片即可直接開啟互動簡報！
+      </p>
+    </div>
+
+    <!-- 第一篇 -->
+    <div class="part-category">
+      <span class="badge">第一篇</span>
+      <h3>素材與換皮</h3>
+      <small>接上 AI、找素材、把影片變成技能包，做出專屬載具</small>
+    </div>
+    <div class="cards-grid">
+      <!-- U01 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 01</span>
+          <img src="assets/cards/U01.jpg" alt="U01 開工：AI 串接、選定你的載具" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第一篇｜素材與換皮</span>
+          <h4 class="card-title">開工：AI 串接、選定載具</h4>
+          <p class="card-desc">接上自己電腦裡的 AI，決定隊名、編號、顏色，選定無人機、格鬥機器人或無人船。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p1&u=U01&p=1" data-deck-title="U01 開工：AI 串接、選定載具">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p1&u=U01&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U02 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 02</span>
+          <img src="assets/cards/U02.jpg" alt="U02 找免費 3D 素材" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第一篇｜素材與換皮</span>
+          <h4 class="card-title">找免費 3D 素材</h4>
+          <p class="card-desc">免登入素材站挑選要領、開源 CC 授權判讀，模型規範整理，Tripo AI 建模為後援。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p1&u=U02&p=1" data-deck-title="U02 找免費 3D 素材">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p1&u=U02&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U03 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 03</span>
+          <img src="assets/cards/U03.jpg" alt="U03 影片變技能包" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第一篇｜素材與換皮</span>
+          <h4 class="card-title">影片變技能包</h4>
+          <p class="card-desc">下載 8 支 Blender 技巧短片，丟給自己的 AI 自動萃取轉化成會照做的標準技能包。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p1&u=U03&p=1" data-deck-title="U03 影片變技能包">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p1&u=U03&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U04 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 04</span>
+          <img src="assets/cards/U04.jpg" alt="U04 換皮、減面、匯出 GLB" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第一篇｜素材與換皮</span>
+          <h4 class="card-title">換皮、減面、匯出 GLB</h4>
+          <p class="card-desc">用剛建立的技能包替載具換成紅、藍、綠專屬戰隊塗裝，進行多邊形減面並匯出標準 GLB。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p1&u=U04&p=1" data-deck-title="U04 換皮、減面、匯出 GLB">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p1&u=U04&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第二篇 -->
+    <div class="part-category">
+      <span class="badge">第二篇</span>
+      <h3>生成器與競技場</h3>
+      <small>填好隊伍設定，交給 AI 自動組出能開打的 Web3D 競技場</small>
+    </div>
+    <div class="cards-grid">
+      <!-- U05 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 05</span>
+          <img src="assets/cards/U05.jpg" alt="U05 競技場生成器" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第二篇｜生成器與競技場</span>
+          <h4 class="card-title">競技場生成器</h4>
+          <p class="card-desc">填寫隊伍資訊、選擇對戰項目（足球/格鬥/繞標）、匯入專屬載具模型，一鍵打包競技場設定。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p2&u=U05&p=1" data-deck-title="U05 競技場生成器">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p2&u=U05&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U06 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 06</span>
+          <img src="assets/cards/U06.jpg" alt="U06 交給 AI 安裝、本機開打" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第二篇｜生成器與競技場</span>
+          <h4 class="card-title">交給 AI 安裝、本機開打</h4>
+          <p class="card-desc">指示 AI 助教執行環境設定與 Web 伺服器掛載，在自己電腦立即啟動單機與區域模擬戰。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p2&u=U06&p=1" data-deck-title="U06 交給 AI 安裝、本機開打">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p2&u=U06&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三篇 -->
+    <div class="part-category">
+      <span class="badge">第三篇</span>
+      <h3>上線與多人對打</h3>
+      <small>自己的 Cloudflare 免費雲端、D1 資料庫、即時連線排行榜</small>
+    </div>
+    <div class="cards-grid">
+      <!-- U07 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 07</span>
+          <img src="assets/cards/U07.jpg" alt="U07 申請 Cloudflare、部署上線" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第三篇｜上線與多人對打</span>
+          <h4 class="card-title">申請 Cloudflare、部署上線</h4>
+          <p class="card-desc">免費帳號建立、wrangler CLI 認證登入，一句神級指令讓 AI 將 3D 競技場發布上網。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p3&u=U07&p=1" data-deck-title="U07 申請 Cloudflare、部署上線">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p3&u=U07&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U08 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 08</span>
+          <img src="assets/cards/U08.jpg" alt="U08 戰績資料庫 D1" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第三篇｜上線與多人對打</span>
+          <h4 class="card-title">戰績資料庫 D1</h4>
+          <p class="card-desc">每一場比賽勝負與進球得分自動寫入 Cloudflare D1 雲端資料庫，排行榜秒級即時更新。</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p3&u=U08&p=1" data-deck-title="U08 戰績資料庫 D1">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p3&u=U08&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- U09 -->
+      <div class="deck-card">
+        <div class="card-thumb-wrap">
+          <span class="card-tagno">UNIT 09</span>
+          <img src="assets/cards/U09.jpg" alt="U09 掃 QR Code 多人對打" class="card-thumb" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-part-name">第三篇｜上線與多人對打</span>
+          <h4 class="card-title">掃 QR Code 多人對打</h4>
+          <p class="card-desc">開房產生連線代碼，手機掃 QR Code 立即變身雙軸體感遙控手把，全班同台三棲爭霸！</p>
+          <div class="card-actions">
+            <button type="button" class="card-btn primary" data-deck-url="deck/?d=p3&u=U09&p=1" data-deck-title="U09 掃 QR Code 多人對打">
+              ▶ 互動簡報
+            </button>
+            <a href="deck/?d=p3&u=U09&p=1" target="_blank" class="card-btn outline" title="新分頁全螢幕開啟">
+              ↗ 全螢幕
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------- TAB 3: AI 串接與技能中心 -------------------- -->
+  <div class="tab-pane" id="tab-bridge">
+    <div class="section-header">
+      <div class="section-tag">AI BRIDGE & TOOLS</div>
+      <h2 class="section-title">AI 串接與技能中心</h2>
+      <p class="section-desc">
+        搭起網頁、Blender 與本機 AI 助教的橋樑（支援 Antigravity / Codex / Claude Code 三大引擎，8917 埠專屬通訊）。
+      </p>
+    </div>
+
+    <!-- 串接中心重點操作引導 -->
+    <div class="hero-section" style="margin-bottom: 24px;">
+      <div>
+        <span class="hero-badge">PORT 8917</span>
+        <h3 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">🔌 AI 串接中心簡報互動</h3>
+        <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 18px;">
+          第一次上課必修！學習如何配置通訊金鑰、檢測本機 AI 引擎狀態、設定學員資料夾並測試 8917 埠連線。
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-cta primary" data-deck-url="deck/?d=connect&u=AI&p=1" data-deck-title="AI 串接中心全攻略">
+            ▶ 進入 AI 串接互動簡報
+          </button>
+          <a href="deck/?d=connect&u=AI&p=1" target="_blank" class="btn-cta outline">
+            ↗ 全螢幕開啟
+          </a>
+          <a href="serials.html" target="_blank" class="btn-cta secondary">
+            🔑 串接序號管理頁
+          </a>
+        </div>
+      </div>
+      <div style="background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px;">
+        <h4 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; color: var(--text-main);">⚡ 本機常用檢查指令</h4>
+        <pre style="background: var(--bg-card); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.88rem; overflow-x: auto; color: var(--text-main);"><code># 1. 檢查 Node.js 版本 (建議 LTS >= 20)
+node -v
+
+# 2. 檢查 Python 版本
+python --version
+
+# 3. 測試 Cloudflare CLI 工具
+wrangler --version
+
+# 4. 驗證 8917 串接埠號狀態
+curl http://localhost:8917/status</code></pre>
+      </div>
+    </div>
+
+    <!-- 8 支 Blender 短片轉技能包 SOP -->
+    <div class="prep-box">
+      <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 12px;">🎬 8 支 Blender 技巧短片轉 AI 技能包 SOP</h3>
+      <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 20px;">
+        阿亮老師研發的「影片變技能包」技術：將繁複的 3D 軟體操作化為結構化提示詞與 Python 腳本，AI 秒讀秒懂秒上手。
+      </p>
+      <div class="prep-step-list">
+        <div class="prep-item">
+          <div class="prep-num">A</div>
+          <div class="prep-content">
+            <h4>下載教學短片</h4>
+            <p>點選課程連結下載 8 支精華操作影片（含選面、換材質、Decimate 減面、匯出 GLB 規範）。</p>
+          </div>
+        </div>
+        <div class="prep-item">
+          <div class="prep-num">B</div>
+          <div class="prep-content">
+            <h4>交付 AI 萃取</h4>
+            <p>在 AI 助教對話框輸入指令：「請看這幾支影片，建立專用技能包，幫我把載具換皮並減面」。</p>
+          </div>
+        </div>
+        <div class="prep-item">
+          <div class="prep-num">C</div>
+          <div class="prep-content">
+            <h4>自動驗收執行</h4>
+            <p>AI 自動調用 Blender Python API 執行批次處理，一鍵產出紅/藍/綠三色戰隊標準 GLB 模型。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------- TAB 4: 競技場展示與模擬試玩 -------------------- -->
+  <div class="tab-pane" id="tab-arena">
+    <div class="section-header">
+      <div class="section-tag">ARENA SIMULATION & DEMO</div>
+      <h2 class="section-title">競技場展示與模擬試玩</h2>
+      <p class="section-desc">
+        三大載具物理特性、三種競技賽道規則，以及官方線上競技場實況預覽。
+      </p>
+    </div>
+
+    <!-- 示範連結捷徑卡 -->
+    <div class="highlights-grid" style="margin-bottom: 30px;">
+      <div class="hl-card" style="border-left-color: var(--secondary);">
+        <h3><span>🎮</span> 老師官方示範競技場</h3>
+        <p style="margin-bottom: 14px;">完整物理碰撞、即時燈光、雙人同機對打示範版。</p>
+        <a href="https://tri-arena-demo.3a01chatgpt.workers.dev/" target="_blank" rel="noopener" class="card-btn primary" style="display: inline-block;">
+          進入老師競技場 ↗
+        </a>
+      </div>
+      <div class="hl-card" style="border-left-color: var(--primary);">
+        <h3><span>🏟️</span> 學員流程示範競技場</h3>
+        <p style="margin-bottom: 14px;">模擬一般學員從生成器產出後發布之標準版競技場。</p>
+        <a href="https://tri-arena-a01.3a01chatgpt.workers.dev/" target="_blank" rel="noopener" class="card-btn primary" style="display: inline-block;">
+          進入學員競技場 ↗
+        </a>
+      </div>
+      <div class="hl-card" style="border-left-color: var(--accent);">
+        <h3><span>📱</span> 手機掃碼搖桿對戰</h3>
+        <p style="margin-bottom: 14px;">免裝 App，手機掃碼即以 WebSockets 雙向低延遲連線對打。</p>
+        <button type="button" class="card-btn outline" onclick="alert('請在開賽時開啟電腦競技場，畫面將自動浮現專屬 QR Code！');">
+          如何使用手機搖桿？
+        </button>
+      </div>
+    </div>
+
+    <!-- 三大載具特性比較 -->
+    <div class="prep-box">
+      <h3 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 14px;">⚔️ 三棲載具賽事規準與動力學比較</h3>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+          <thead>
+            <tr style="background: var(--bg-alt); border-bottom: 2px solid var(--border-color);">
+              <th style="padding: 12px 16px;">載具種類</th>
+              <th style="padding: 12px 16px;">競技項目</th>
+              <th style="padding: 12px 16px;">核心控制維度</th>
+              <th style="padding: 12px 16px;">防護機構要求</th>
+              <th style="padding: 12px 16px;">得分機制</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 14px 16px; font-weight: 800;">🚁 空中無人機</td>
+              <td style="padding: 14px 16px;">無人機足球賽 (Drone Soccer)</td>
+              <td style="padding: 14px 16px;">6 自由度 (X, Y, Z + 俯仰/滾轉/偏航)</td>
+              <td style="padding: 14px 16px;">碳纖維/尼龍全覆蓋球型防撞籠</td>
+              <td style="padding: 14px 16px;">前鋒機完全穿過懸空球門環圈</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 14px 16px; font-weight: 800;">🤖 人形格鬥機器人</td>
+              <td style="padding: 14px 16px;">相撲擂台推擠 (Robot Arena)</td>
+              <td style="padding: 14px 16px;">雙足多自由度舵機、重心平衡</td>
+              <td style="padding: 14px 16px;">低重心底盤、關節金屬齒輪防崩齒</td>
+              <td style="padding: 14px 16px;">將對手擊倒落地或推出八角擂台界外</td>
+            </tr>
+            <tr>
+              <td style="padding: 14px 16px; font-weight: 800;">🚤 水上無人船</td>
+              <td style="padding: 14px 16px;">水面航道繞標賽 (USV Race)</td>
+              <td style="padding: 14px 16px;">雙舵差動轉向、水面阻力補償</td>
+              <td style="padding: 14px 16px;">水密艙 IP67、自扶正雙體滑行艇身</td>
+              <td style="padding: 14px 16px;">依序繞過水面浮標最快抵達終點</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------- TAB 5: 教師後台與講綱導航 -------------------- -->
+  <div class="tab-pane" id="tab-teacher">
+    <div class="section-header">
+      <div class="section-tag">TEACHER CONSOLE & SCRIPT</div>
+      <h2 class="section-title">教師後台與講綱導航</h2>
+      <p class="section-desc">
+        專為講師研習演講設計的提詞螢幕與學員狀態監控中心（Say Cue 講稿、翻頁控制、全域分鏡導航）。
+      </p>
+    </div>
+
+    <div class="hero-section" style="margin-bottom: 24px;">
+      <div>
+        <span class="hero-badge">PRESENTER CONSOLE</span>
+        <h3 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">🎓 講師提詞與簡報遙控台</h3>
+        <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 18px;">
+          包含阿亮老師親撰之逐字演講提示（Say Cue）、分鏡畫布即時渲染，以及全單元跳頁選擇器。
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="teacher.html" target="_blank" class="btn-cta primary">
+            ↗ 全螢幕開啟教師後台 (teacher.html)
+          </a>
+          <a href="serials.html" target="_blank" class="btn-cta secondary">
+            🔑 串接器序號與學員連線紀錄
+          </a>
+        </div>
+      </div>
+      <div>
+        <iframe src="teacher.html" title="教師控制台預覽" style="width: 100%; height: 380px; border-radius: var(--radius-md); border: 2px solid var(--border-color); background: #1f1b18;"></iframe>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ==================== 4. 浮動音樂開關按鈕 ==================== -->
+<button type="button" class="floating-bgm-btn" id="btnBgmToggle" title="點擊切換背景音樂">
+  🔊 音樂：開
+</button>
+
+<!-- ==================== 5. 互動簡報嵌入燈箱 (Deck Lightbox) ==================== -->
+<div class="deck-modal" id="deckModal" role="dialog" aria-modal="true" aria-labelledby="deckModalTitle">
+  <div class="deck-modal-box">
+    <div class="deck-modal-header">
+      <div class="deck-modal-title">
+        <span>📖</span>
+        <span id="deckModalTitle">互動簡報檢視器</span>
+      </div>
+      <div class="deck-modal-actions">
+        <a href="#" target="_blank" id="deckModalExtLink" class="btn-icon" title="新分頁全螢幕開啟">↗</a>
+        <button type="button" class="btn-icon" id="deckModalClose" title="關閉燈箱 (Esc)">✕</button>
+      </div>
+    </div>
+    <iframe class="deck-modal-frame" id="deckModalFrame" src="about:blank" title="互動簡報框架" allow="autoplay; fullscreen"></iframe>
+  </div>
+</div>
+
+<!-- ==================== 6. 頁尾版權與法規聲明 ==================== -->
+<footer class="site-footer">
+  <div class="footer-wrap">
+    <p class="footer-copy">© 2026 阿亮老師（曾慶良）版權所有 · 三棲爭霸：AI 無人載具競技工坊</p>
+    <p class="footer-law">
+      本課程教材受中華民國《著作權法》保護，僅供「阿亮老師課程學員」本人學習使用。第三方 3D 素材之著作權屬原作者，依各自授權條款使用（Drone／NateGazzard、Giant Robot／Dann Beeson、Boat／Poly by Google，皆 CC-BY 3.0，via Poly Pizza，已修改）；本站僅以必要 Cookie 維持登入狀態，AI 串接啟用時填寫之姓名僅用於授權管理（個人資料保護法）。
+    </p>
+    <div class="footer-warn">
+      禁止修改內容 · 禁止轉傳散布 · 禁止商業使用
+    </div>
+  </div>
+</footer>
+
+<!-- 引入控制與門禁腳本 -->
+<script src="gate.js?v=202611272300"></script>
+<script src="app.js?v=202611272300"></script>
+</body>
+</html>

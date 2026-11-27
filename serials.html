@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>串接器序號管理｜三棲爭霸</title>
+<style>#nl-badge-frame,iframe[title="Powered by Netlify"],[id^="netlify-badge"]{display:none!important}</style><script>new MutationObserver(function(){document.querySelectorAll('#nl-badge-frame,iframe[title="Powered by Netlify"],[id^="netlify-badge"]').forEach(function(e){e.remove()})}).observe(document.documentElement,{childList:true,subtree:true});</script>
+<style>
+body{margin:0;background:#f4f1ea;color:#231f1c;font:18px/1.7 "Noto Sans TC","Microsoft JhengHei",sans-serif;padding:clamp(16px,3vw,48px)}
+h1{font-size:clamp(26px,3vw,40px);margin:0 0 6px;text-wrap:balance}a{color:#b8391a;font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}input,button{font:inherit;padding:8px 14px;border:1.5px solid #d9cfc4;border-radius:10px;background:#fff}
+button{cursor:pointer;font-weight:700}.w{overflow-x:auto;background:#fff;border-radius:14px;border:1px solid #e6e0d6}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #eee;font-size:16.5px}th{background:#fdf0e9}tr.off td{color:#a39a90}#msg{font-weight:700;color:#b8391a}
+</style></head><body>
+<h1>串接器序號管理</h1>
+<p>誰啟用了串接器、用了幾次。停用後，那台電腦立刻不能再用 ✨；可隨時恢復。（需要終極密碼登入）　<a href='/'>← 回課程首頁</a></p>
+<div class="bar"><input id="q" placeholder="搜尋姓名或序號"><button id="re">重新整理</button><span id="msg"></span></div>
+<div class="w"><table><thead><tr><th>姓名</th><th>序號</th><th>啟用時間</th><th>使用次數</th><th>最近使用</th><th>狀態</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $=i=>document.getElementById(i),API='/.netlify/functions/sb?op=admin';let L=[];
+const tm=t=>t?new Date(t).toLocaleString('zh-TW',{hour12:false}):'—';
+function draw(){const k=$('q').value.trim().toLowerCase();const b=$('rows');b.textContent='';
+ for(const r of L.filter(r=>!k||(r.name+' '+r.sn).toLowerCase().includes(k))){const tr=document.createElement('tr');if(r.off)tr.className='off';
+  for(const v of [r.name||'（未填）',r.sn,tm(r.t),r.n||0,tm(r.last),r.off?'已停用':'可使用']){const td=document.createElement('td');td.textContent=v;tr.append(td)}
+  const td=document.createElement('td'),bt=document.createElement('button');bt.textContent=r.off?'恢復':'停用';bt.dataset.sn=r.sn;bt.onclick=()=>act(r.sn,r.off?'restore':'revoke');td.append(bt);tr.append(td);b.append(tr)}
+ $('msg').textContent='共 '+L.length+' 個序號';}
+async function load(){$('msg').textContent='讀取中…';const x=await fetch(API,{cache:'no-store'});const d=await x.json().catch(()=>({}));
+ if(!x.ok){$('msg').textContent=d.error||'請先用終極密碼登入';return}
+ const a=Array.isArray(d)?d:(d.list||d.rows||d.items||d.serials||[]);
+ L=a.map(r=>({name:r.name||r.who,sn:r.sn||r.serial||r.key,t:r.t||r.created||r.at,n:r.n??r.uses??r.count,last:r.last||r.lastUse,off:!!(r.off||r.revoked||r.disabled)})).sort((p,q)=>(q.t||0)-(p.t||0));draw()}
+async function act(sn,a){const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sn,act:a})});const d=await x.json().catch(()=>({}));if(!x.ok||d.ok===false){$('msg').textContent=d.error||'操作失敗';return}await load()}
+$('q').oninput=draw;$('re').onclick=load;load();
+</script></body></html>
